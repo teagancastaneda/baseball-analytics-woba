@@ -17,7 +17,7 @@ execute:
   warning: false
 ---
 
-##Summary
+## Summary
 Traditional baseball metrics like Batting Average (BA) treat all hits equally. This analysis evaluates whether modern, linear-weight metrics like Weighted On-Base Percentage (wOBA) provide superior predictive power for player run production, and explores the statistical impacts of multicollinearity when stacking these metrics.
 
 ## Data Processing & Metric Calculation
