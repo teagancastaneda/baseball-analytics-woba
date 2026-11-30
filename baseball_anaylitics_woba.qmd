@@ -69,7 +69,7 @@ summary(model_a)
 model_b <- lm(R ~ OBP + wOBA + SLG, data = data_stuff)
 summary(model_b)
 ```
-
+**Interpretation:** When SLG is introduced, wOBA's significance collapses, while OBP and SLG capture the model. This is a textbook example of **multicollinearity**. Because wOBA is a composite metric fundamentally built out of on-base and slugging data, forcing all three into a single model triggers a statistical proxy war, rendering the composite metric mathematically redundant.
 
 
 
