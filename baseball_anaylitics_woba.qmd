@@ -1,0 +1,79 @@
+---
+title: "Evaluating Sabermetric Predictors of Run Production"
+subtitle: "A Multiple Linear Regression Analysis of 2023 MLB Batting Metrics"
+author: "Teagan Castaneda"
+date: today
+format:
+  html: 
+    toc: true
+    toc-depth: 2
+    code-fold: true
+    code-summary: "View R Code"
+    theme: flatly
+execute: 
+  error: true
+  echo: true
+  message: false
+  warning: false
+---
+
+##Summary
+Traditional baseball metrics like Batting Average (BA) treat all hits equally. This analysis evaluates whether modern, linear-weight metrics like Weighted On-Base Percentage (wOBA) provide superior predictive power for player run production, and explores the statistical impacts of multicollinearity when stacking these metrics.
+
+## Data Processing & Metric Calculation
+
+```{r}
+library(Lahman)
+library(tidyverse)
+library(knitr)
+```
+
+```{r}
+# filter for the 2023 season and everyday batters (>400 At Bats)
+
+data_stuff <- tibble(Batting) |>
+  filter(yearID == 2023, 
+         AB > 400) |>
+  mutate(X1B = H - X2B - X3B - HR,
+         TB = X1B + 2*X2B + 3*X3B + 4*HR,
+         OBP = (H + BB + HBP) / (AB + BB + HBP + SF),
+         BA = H / AB,
+         wOBA = (0.696*BB + 0.726*HBP + 0.883*X1B + 1.244*X2B + 1.569*X3B +
+                   2.004*HR) / (AB + BB - IBB + SF + HBP),
+         SLG = TB / AB) |>
+  select(BA, OBP, SLG, wOBA, R)
+
+knitr::kable(head(data_stuff |> select(BA, OBP, SLG, wOBA, R)), 
+             caption = "2023 Batter Metrics Sample (Lahman Database)")
+```
+
+## Correlation With Runs
+```{r}
+cor(data_stuff |> dplyr::select(BA, OBP, SLG, wOBA, R))|>
+  kable()
+
+```
+## Stratigic Interpretation
+
+The wOBA seems to have the highest correlation with runs, I am deciding this by looking for the highest correlation value in the runs row. This is the wOBA statistic with the correlation number of 0.6271. 
+
+### Model 1: Run Production Predicted by OBP and wOBA
+```{r}
+model_a <- lm(R ~ OBP + wOBA, data = data_stuff)
+summary(model_a)
+```
+**Interpretation:** When forced to compete, OBP appears statistically insignificant. Because wOBA is mathematically weighted using actual historical run values, it completely absorbs the variance that OBP would otherwise explain.
+
+### Model 2: Adding SLG
+```{r}
+model_b <- lm(R ~ OBP + wOBA + SLG, data = data_stuff)
+summary(model_b)
+```
+
+
+
+
+
+
+
+
